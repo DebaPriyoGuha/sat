@@ -128,7 +128,8 @@
     document.body.classList.toggle("lang-nobn", lang !== "bn");
     root.querySelectorAll(".fb h4").forEach(h => { if (/বাংলা/.test(h.textContent)) h.classList.add("bnh"); });
     root.querySelectorAll("table.om").forEach(t => { const hs = [...t.querySelectorAll("tr:first-child th")]; const k = hs.findIndex(h => /বাংলা/.test(h.textContent));
-      if (k >= 0 && !t.dataset.bncol) { t.dataset.bncol = 1; t.querySelectorAll("tr").forEach(r => { const c = r.children[k]; if (c) c.classList.add("bncol"); }); } });
+      if (k >= 0 && !t.dataset.bncol) { t.dataset.bncol = 1; t.querySelectorAll("tr").forEach(r => { const c = r.children[k]; if (c) c.classList.add("bncol"); }); }
+      wordTable(t); });
     root.querySelectorAll(".fb").forEach(fb => {
       if (lang === "en" || lang === "bn") { const b = fb.querySelector(".lang-box"); if (b) b.remove(); return; }
       if (fb.querySelector(".lang-box")) return;
@@ -137,6 +138,33 @@
       box.innerHTML = `<h4>🌐 ${BOX[lang][0]}</h4><div class="lang-out"></div><button class="btn alt lang-go">🌐 ${BOX[lang][1]}</button>`;
       fb.appendChild(box);
       box.querySelector(".lang-go").onclick = () => translate(explainText(fb), box);
+    });
+  }
+  /* word tables: meaning and pronunciation in the chosen language (hand-written data in w_<lang>.js) */
+  const WD = {};
+  function words(code) {
+    if (WD[code]) return WD[code];
+    const raw = (window.WI18N || {})[code]; const m = {};
+    if (raw) raw.split("\n").forEach(l => { const [w, a, b] = l.split("\t"); if (w) m[w] = [a || "", b || ""]; });
+    return (WD[code] = m);
+  }
+  const OWN_PRON = { hi: 1, ar: 1, ru: 1, ur: 1 };
+  function wordTable(t) {
+    const rows = [...t.querySelectorAll("tr")]; if (!rows.length) return;
+    const hs = [...rows[0].children], k = hs.findIndex(h => h.classList.contains("bncol"));
+    if (k < 0) return;
+    const L = lang === "en" || lang === "bn" ? null : words(lang), ipa = words("ipa");
+    const head = hs[k]; if (!head.dataset.orig) head.dataset.orig = head.innerHTML;
+    head.innerHTML = lang === "bn" || lang === "en" ? head.dataset.orig : "🌐 " + LANGS.find(l => l[0] === lang)[1];
+    head.classList.toggle("bncol", lang === "en"); head.classList.toggle("bnshow", lang !== "en");
+    rows.slice(1).forEach(r => {
+      const b = r.querySelector("td b"), w = b ? b.textContent.trim() : ""; const cell = r.children[k], pr = r.querySelector("td.pron span.bn");
+      if (cell && !cell.dataset.orig) cell.dataset.orig = cell.innerHTML;
+      if (pr && !pr.dataset.orig) pr.dataset.orig = pr.innerHTML;
+      if (lang === "bn") { if (cell) { cell.innerHTML = cell.dataset.orig; cell.classList.remove("bnshow"); cell.dir = ""; } if (pr) { pr.innerHTML = pr.dataset.orig; pr.classList.remove("bnshow"); } return; }
+      const d = L && L[w], p = L && OWN_PRON[lang] && d && d[1] ? d[1] : (ipa[w] ? "/" + ipa[w][0] + "/" : "");
+      if (pr) { pr.textContent = p; pr.classList.toggle("bnshow", !!p); pr.dir = OWN_PRON[lang] && (lang === "ar" || lang === "ur") ? "rtl" : ""; }
+      if (cell) { cell.textContent = d ? d[0] : ""; cell.classList.toggle("bnshow", !!d); cell.dir = lang === "ar" || lang === "ur" ? "rtl" : ""; cell.classList.toggle("bncol", lang === "en"); }
     });
   }
   async function translate(text, box) {
@@ -170,7 +198,7 @@
   const css = document.createElement("style");
   css.textContent = `.lang-pick{display:inline-flex;align-items:center;margin-left:8px;font-size:14px}.lang-pick select{font:inherit;padding:3px 6px;border-radius:8px;border:1px solid #c3c8d4;background:#fff;color:#1b1b1b}
    .lang-pick.float{position:fixed;top:10px;right:12px;z-index:50}.lang-box{margin-top:16px;padding:12px 14px;border:1.5px dashed #1F7A4D;border-radius:10px;background:#f6faf3}
-   .lang-out{white-space:pre-wrap;margin:6px 0}body.lang-nobn .fb div.bn, body.lang-nobn .fb h4.bnh, body.lang-nobn .bncol, body.lang-nobn td.pron span.bn{display:none}`;
+   .lang-out{white-space:pre-wrap;margin:6px 0}td.pron span.bnshow{white-space:nowrap} body.lang-nobn .fb div.bn, body.lang-nobn .fb h4.bnh, body.lang-nobn .bncol:not(.bnshow), body.lang-nobn td.pron span.bn:not(.bnshow){display:none}`;
   document.head.appendChild(css);
   document.documentElement.lang = lang === "en" ? "en" : lang;
   new MutationObserver(() => run()).observe(document.body, { childList: true, subtree: true });
