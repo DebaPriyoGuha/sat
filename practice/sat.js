@@ -401,7 +401,7 @@ function copyCoffee(b) {
 document.addEventListener("keydown", e => { if (e.key === "Escape") { closeCoffee(); const r = document.getElementById("refModal"); if (r) r.remove(); } });
 
 /* ---------- update checker ---------- */
-const APP_VERSION = "2026.12.04.1";
+const APP_VERSION = "2026.12.04.2";
 const ONLINE_URL = "https://debapriyoguha.github.io/sat/practice/";
 const ZIP_URL = "https://github.com/DebaPriyoGuha/sat/releases/latest/download/sat-practice.zip";
 function isOnlineCopy() { return location.protocol === "https:" && location.hostname.endsWith("github.io"); }
