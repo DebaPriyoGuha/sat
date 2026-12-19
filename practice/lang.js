@@ -3,8 +3,8 @@
    browser's built-in on-device translator when available (recent Chrome/Edge), otherwise Google Translate online. */
 (function () {
   "use strict";
-  const LANGS = [["en", "English"], ["zh", "中文"], ["hi", "हिन्दी"], ["es", "Español"], ["ar", "العربية"], ["fr", "Français"],
-    ["bn", "বাংলা"], ["pt", "Português"], ["ru", "Русский"], ["ur", "اردو"]];
+  const LANGS = [["en", "English"], ["bn", "বাংলা"], ["zh", "中文"], ["hi", "हिन्दी"], ["es", "Español"], ["ar", "العربية"],
+    ["fr", "Français"], ["pt", "Português"], ["ru", "Русский"], ["ur", "اردو"]];
   const NAMES = { en: "English", zh: "Chinese", hi: "Hindi", es: "Spanish", ar: "Arabic", fr: "French", bn: "Bangla", pt: "Portuguese", ru: "Russian", ur: "Urdu" };
   const ORDER = ["zh", "hi", "es", "ar", "fr", "bn", "pt", "ru", "ur"];
   /* English UI string -> [zh, hi, es, ar, fr, bn, pt, ru, ur] */
@@ -101,7 +101,7 @@
     ru: ["Объяснение на русском", "Перевести объяснение"], ur: ["اردو میں وضاحت", "وضاحت کا ترجمہ کریں"] };
   const KEY = "practice_app_lang";
   const browser = (navigator.language || "").slice(0, 2).toLowerCase();
-  let lang = localStorage.getItem(KEY) || (ORDER.includes(browser) && browser !== "bn" ? browser : "bn");
+  let lang = localStorage.getItem(KEY) || "en";
   const tr = s => { const row = T[s]; const i = ORDER.indexOf(lang); return row && i >= 0 ? row[i] : null; };
 
   /* translate interface text in place (exact matches only, so content is never changed) */
