@@ -9,6 +9,7 @@
   const ORDER = ["zh", "hi", "es", "ar", "fr", "bn", "pt", "ru", "ur"];
   /* English UI string -> [zh, hi, es, ar, fr, bn, pt, ru, ur] */
   const T = {
+    "All study tools": ["全部学习工具", "सभी स्टडी टूल्स", "Todas las herramientas", "كل أدوات الدراسة", "Tous les outils", "সব স্টাডি টুল", "Todas as ferramentas", "Все инструменты", "تمام اسٹڈی ٹولز"],
     "Home": ["首页", "होम", "Inicio", "الرئيسية", "Accueil", "হোম", "Início", "Главная", "ہوم"],
     "Next": ["下一题", "अगला", "Siguiente", "التالي", "Suivant", "পরবর্তী", "Próxima", "Далее", "اگلا"],
     "Back": ["上一题", "पीछे", "Atrás", "رجوع", "Retour", "পেছনে", "Voltar", "Назад", "پیچھے"],
@@ -191,12 +192,14 @@
   function placeMenu() {
     if (document.querySelector(".lang-pick")) return;
     const host = document.querySelector(".topbar .tbtns") || document.querySelector(".topbar");
+    if (host && !document.querySelector(".home-tools")) { const a = document.createElement("a"); a.className = "home-tools"; a.href = "https://debapriyoguha.github.io/study/"; a.title = "Free higher study tools: GRE, IELTS, SAT and more"; a.textContent = "All study tools"; host.appendChild(a); }
     if (host) host.appendChild(menu()); else { const m = menu(); m.classList.add("float"); document.body.appendChild(m); }
   }
   let busy = false;
   function run() { if (busy) return; busy = true; try { placeMenu(); walk(document.body); decorate(document); } finally { busy = false; } }
   const css = document.createElement("style");
   css.textContent = `.lang-pick{display:inline-flex;align-items:center;margin-left:8px;font-size:14px}.lang-pick select{font:inherit;padding:3px 6px;border-radius:8px;border:1px solid #c3c8d4;background:#fff;color:#1b1b1b}
+   .home-tools{display:inline-flex;align-items:center;margin-left:8px;padding:4px 10px;border-radius:8px;background:#F6C945;color:#0E3B2C !important;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}.home-tools:before{content:"🏠";margin-right:5px}body.exam .home-tools{display:none}
    .lang-pick.float{position:fixed;top:10px;right:12px;z-index:50}.lang-box{margin-top:16px;padding:12px 14px;border:1.5px dashed #1F7A4D;border-radius:10px;background:#f6faf3}
    .lang-out{white-space:pre-wrap;margin:6px 0}td.pron span.bnshow{white-space:nowrap} body.lang-nobn .fb div.bn, body.lang-nobn .fb h4.bnh, body.lang-nobn .bncol:not(.bnshow), body.lang-nobn td.pron span.bn:not(.bnshow){display:none}`;
   document.head.appendChild(css);
